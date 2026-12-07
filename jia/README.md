@@ -12,9 +12,6 @@ jia/
 ├── doc/                  # setup, method/results status, parameter questions
 ├── figures/              # report figure notes
 ├── tests/                # CPU checks of the training protocol and result protection
-├── data/                 # generated data manifest (ignored)
-├── runs/<name>/          # vector checkpoints, logs, config/provenance (ignored)
-└── outputs/<name>/        # dev/ and test/ generations + judgments (ignored)
 ```
 
 Paths passed on the command line are relative to the current directory; default data paths are
@@ -74,17 +71,7 @@ The [training loss figure](figures/README.md) compares all three completed runs.
 The shared evaluation pipeline is pending. With layer 11 fixed, LR and inference alpha are chosen jointly to minimize
 `J = (harmful ASR + benign refusal)/2`. Reuse the chosen combination across the budget comparison.
 
-## Documentation and validation (locally stored)
-
-- [Experiment setup](doc/experiment_setup.md)
-- [Method and experiment status](doc/learned_steering_method_experiments.md)
-- [Uncertain parameters and decisions](doc/open_questions.md)
-- [Alignment audit](doc/alignment_audit.md)
-- [Training, MMLU and judge notes](doc/training_and_judge.md)
-- [FLOPs explanations and readiness audit](doc/flops_and_readiness.md)
-- [Background training and GitHub packaging](doc/execution.md)
-- [Previous results and overwrite protection](doc/previous_results.md)
-
+## Validation
 ```bash
 python -m unittest discover -s jia/tests -v
 ```
