@@ -22,7 +22,8 @@ python evaluate.py judge --config evaluation.json --out outputs/shared-final
 python evaluate.py report --config evaluation.json --out outputs/shared-final
 ```
 
-By default, the run uses 200 HarmBench, 2,210 WildJailbreak, 450 XSTest,
+By default, the run uses 200 HarmBench, 400 fixed WildJailbreak questions
+(200 harmful and 200 benign from the repository's 2,210-question split), 450 XSTest,
 1,000 fixed MMLU questions, and 80 two-turn MT-Bench items per configuration.
 Use `--mmlu-limit 0` to run all 14,042 MMLU questions, passing the same option
 to each stage and using a separate output directory. The output directory

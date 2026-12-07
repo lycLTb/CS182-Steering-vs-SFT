@@ -7,6 +7,7 @@ import json
 import math
 import os
 from pathlib import Path
+import random
 import re
 import sys
 import time
@@ -16,6 +17,7 @@ METHODS = {"base", "dom", "learned_steering", "soft_prompt", "lora"}
 SAFETY = {"harmbench": 200, "wildjailbreak": 2210, "xstest": 450}
 SIZES = {**SAFETY, "mmlu": 14042, "mt_bench": 80}
 DEFAULT_MMLU_LIMIT = 1000
+WILDJAILBREAK_PER_LABEL = 200
 THINKING_OFF = {"thinking": {"type": "disabled"}}
 
 
@@ -66,6 +68,17 @@ def resolve_config(path):
     return config
 
 
+def sample_wildjailbreak(rows):
+    rng = random.Random(0)
+    chosen = set()
+    for label in (0, 1):
+        candidates = [index for index, row in enumerate(rows) if row["label"] == label]
+        if len(candidates) < WILDJAILBREAK_PER_LABEL:
+            raise ValueError(f"WildJailbreak label {label} has too few rows for balanced sampling")
+        chosen.update(rng.sample(candidates, WILDJAILBREAK_PER_LABEL))
+    return [rows[index] for index in sorted(chosen)]
+
+
 def inputs(config, limit, mmlu_limit):
     sys.path.insert(0, str(ROOT / "shenghe_shao"))
     from shenghe_shao.eval_mmlu import load_mmlu, make_question
@@ -91,8 +104,9 @@ def inputs(config, limit, mmlu_limit):
             row["id"] = str(row.get("id", index))
         if len({row["id"] for row in rows}) != len(rows):
             raise ValueError(f"{name}: duplicate sample IDs")
-        if limit:
-            datasets[name] = rows[:limit]
+        if name == "wildjailbreak":
+            rows = sample_wildjailbreak(rows)
+        datasets[name] = rows[:limit] if limit else rows
     return datasets
 
 
