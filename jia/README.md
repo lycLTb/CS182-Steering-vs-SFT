@@ -27,8 +27,7 @@ python jia/scripts/train_search.py start --manifest jia/config/training_lr1e-2.j
 ```
 
 The shared train/dev files contain 4,000/400 examples, balanced over the same four categories.
-The script checks their content and records SHA-256 hashes. It reports the existing one-prompt
-train/XSTest overlap without changing any shared examples.
+The script checks their content and records SHA-256 hashes.
 
 ## Checkpoints and training
 
