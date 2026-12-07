@@ -39,6 +39,8 @@ def main():
     ap.add_argument("--grad_accum", type=int, default=1)
     ap.add_argument("--max_len", type=int, default=1536)
     ap.add_argument("--epochs", type=int, default=1)
+    ap.add_argument("--keep_data_order", action="store_true",
+                    help="train in the order of rows in the input file")
     ap.add_argument("--max_steps", type=int, default=0, help="0 = no limit")
     ap.add_argument("--time_budget_min", type=float, default=0, help="0 = no limit")
     ap.add_argument("--save_at_min", default="", help="e.g. 10,20,40")
@@ -95,7 +97,8 @@ def main():
     step, seen, tokens, micro, done = 0, 0, 0, 0, False
 
     for epoch in range(args.epochs):
-        random.shuffle(data)
+        if not args.keep_data_order:
+            random.shuffle(data)
         for i in range(0, len(data), args.batch_size):
             batch = data[i: i + args.batch_size]
             input_ids, mask, labels = build_train_batch(tok, batch, args.max_len, device)
