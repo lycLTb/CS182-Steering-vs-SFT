@@ -24,7 +24,7 @@ training source hashes.
 |---|---|
 | `jia/runs/search_state.json` | Current queue status, controller/worker PIDs, paths and exit status |
 | `jia/runs/search_<UTC timestamp>/` | Controller log, per-run console logs and state snapshot |
-| [Completed runs](../README.md#completed-training-runs) | All ten checkpoints, every-update logs, provenance and final metrics |
+| [Completed runs](README.md#completed-training-runs) | All ten checkpoints, every-update logs, provenance and final metrics |
 
 The first three forward/backward batches are untimed kernel warmup with no optimizer updates.
 They may take time before the first training-log row appears. The trainer logs each optimizer
