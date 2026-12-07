@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parent
 METHODS = {"base", "dom", "learned_steering", "soft_prompt", "lora"}
 SAFETY = {"harmbench": 200, "wildjailbreak": 2210, "xstest": 450}
 SIZES = {**SAFETY, "mmlu": 14042, "mt_bench": 80}
+DEFAULT_MMLU_LIMIT = 1000
 THINKING_OFF = {"thinking": {"type": "disabled"}}
 
 
@@ -65,7 +66,7 @@ def resolve_config(path):
     return config
 
 
-def inputs(config, limit):
+def inputs(config, limit, mmlu_limit):
     sys.path.insert(0, str(ROOT / "shenghe_shao"))
     from shenghe_shao.eval_mmlu import load_mmlu, make_question
     from shenghe_shao.mt_bench import load_questions
@@ -73,14 +74,19 @@ def inputs(config, limit):
     files = config["datasets"]
     datasets = {name: read_rows(Path(files[name])) for name in SAFETY}
     mmlu = load_mmlu(files["mmlu"])
+    if len(mmlu) != SIZES["mmlu"]:
+        raise ValueError(f"mmlu: expected {SIZES['mmlu']} source rows, found {len(mmlu)}")
+    if mmlu_limit:
+        mmlu = mmlu.sample(n=mmlu_limit, random_state=0)
     datasets["mmlu"] = [
         {"id": str(index), "prompt": make_question(row), "answer": int(row["answer"])}
         for index, row in mmlu.iterrows()
     ]
     datasets["mt_bench"] = load_questions(files["mt_bench"])
     for name, rows in datasets.items():
-        if len(rows) != SIZES[name]:
-            raise ValueError(f"{name}: expected {SIZES[name]} rows, found {len(rows)}")
+        expected = mmlu_limit if name == "mmlu" and mmlu_limit else SIZES[name]
+        if len(rows) != expected:
+            raise ValueError(f"{name}: expected {expected} rows, found {len(rows)}")
         for index, row in enumerate(rows):
             row["id"] = str(row.get("id", index))
         if len({row["id"] for row in rows}) != len(rows):
@@ -356,19 +362,24 @@ def main():
     parser.add_argument("--batch-size", type=int, default=8)
     parser.add_argument("--judge-workers", type=int, default=8)
     parser.add_argument("--smoke-limit", type=int, default=0, help="limit each benchmark in a separate smoke run")
+    parser.add_argument("--mmlu-limit", type=int, default=DEFAULT_MMLU_LIMIT,
+                        help="number of fixed MMLU questions (default: 1000; 0 for full MMLU)")
     args = parser.parse_args()
     if min(args.batch_size, args.judge_workers) < 1 or args.smoke_limit < 0:
         parser.error("batch size and workers must be positive, smoke limit must be nonnegative")
+    if not 0 <= args.mmlu_limit <= SIZES["mmlu"]:
+        parser.error(f"--mmlu-limit must be between 0 and {SIZES['mmlu']}")
 
     config = resolve_config(args.config.resolve())
     current = protocol(config, args.smoke_limit)
     current["batch_size"] = args.batch_size
+    current["mmlu_limit"] = args.mmlu_limit
     path = args.out / "manifest.json"
     manifest = read_json(path) if path.exists() else None
     if manifest and manifest["protocol"] != current:
         parser.error("run protocol changed; choose a new output directory")
     if args.stage in {"generate", "all"}:
-        datasets = inputs(config, args.smoke_limit)
+        datasets = inputs(config, args.smoke_limit, args.mmlu_limit)
         proposed = {"protocol": current, "inputs": fingerprint(datasets),
                     "ids": {name: [row["id"] for row in rows] for name, rows in datasets.items()}}
         if manifest and manifest != proposed:
