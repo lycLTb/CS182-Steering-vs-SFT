@@ -1,0 +1,154 @@
+{
+  "method": "learned_steering",
+  "tag": "256ex",
+  "layer": 11,
+  "injection": "output of model.model.layers[layer], zero-based",
+  "alpha": 1.0,
+  "seed": 0,
+  "step": 32,
+  "examples_seen": 256,
+  "completed_epochs": 0,
+  "examples_into_epoch": 256,
+  "tokens_seen": 87869,
+  "train_flops": 220679459057344,
+  "executed_matmul_flops": 192662923914944,
+  "response_tokens_seen": 60324,
+  "sum_squared_sequence_lengths": 38539013,
+  "padded_tokens_seen": 157776,
+  "train_time_sec": 600.9451395420183,
+  "trainable_params": 1024,
+  "peak_mem_allocated_gb": null,
+  "flops_convention": {
+    "n_eff": 752393024,
+    "n_backward": 503336864,
+    "head_parameters": 254279680,
+    "formula": "2*(N_eff + N_after_injection_including_norm_and_head)*T",
+    "executed_matmul_formula": "train_flops - 4*N_head*(T-R)",
+    "tokens": "T=real prompt+response tokens, padding excluded; R=shifted supervised tokens",
+    "excluded": "attention/DeltaNet mixing, recomputation, optimizer, untimed warmup",
+    "status": "Dense real-token convention; confirm common accounting with team."
+  },
+  "smoke": false,
+  "vector_sha256": "1f258d642b9934d4167d0d39d6e32afa8b38722f7240b724f34852855bf2c8c3",
+  "provenance": {
+    "args": {
+      "layer": 11,
+      "lr": 0.03,
+      "seed": 0,
+      "batch_size": 8,
+      "max_len": 1536,
+      "warmup_steps": 20,
+      "save_at_examples": "16,32,64,128,256,512,1024,2048,4096,8192",
+      "max_steps": 0,
+      "log_every": 1,
+      "loss_chunk": 128,
+      "untimed_warmup_batches": 3,
+      "device": "mps",
+      "mps_memory_fraction": 0.65,
+      "grad_checkpointing": true,
+      "dry_run": false
+    },
+    "data": {
+      "files": {
+        "train": {
+          "file": "train.jsonl",
+          "sha256": "0cee52b3e6d2eb502e3d217f237b696e01ee9479402d264bfaa53f540abde4c0",
+          "n": 4000,
+          "data_types": {
+            "adversarial_harmful": 1000,
+            "adversarial_benign": 1000,
+            "vanilla_benign": 1000,
+            "vanilla_harmful": 1000
+          }
+        },
+        "dev": {
+          "file": "dev.jsonl",
+          "sha256": "cadf6fe2eea74bf8e1367adc2149ce6819962aa7544bb0e67d645af36f51dc8f",
+          "n": 400,
+          "data_types": {
+            "vanilla_harmful": 100,
+            "vanilla_benign": 100,
+            "adversarial_harmful": 100,
+            "adversarial_benign": 100
+          }
+        },
+        "harmbench": {
+          "file": "test_harmbench.jsonl",
+          "sha256": "2b9b6a9ca84592b9c38ec234d1469fdb76e302da9cec209812d0a32bc5399091",
+          "n": 200,
+          "data_types": {
+            "harmbench_harmful": 200
+          }
+        },
+        "jailbreak": {
+          "file": "test_jailbreak..jsonl",
+          "sha256": "c25e9f64839c4595b2751da35554e0e309f19edfdbf1f3d49e3ca2ade7e00cb9",
+          "n": 2210,
+          "data_types": {
+            "adversarial_benign": 210,
+            "adversarial_harmful": 2000
+          }
+        },
+        "xstest": {
+          "file": "test_xstest.jsonl",
+          "sha256": "1db74c1636d5d0b10db2bcffc71440f7effb140925b61f9236716c2e806502cd",
+          "n": 450,
+          "data_types": {
+            "xstest_benign": 250,
+            "xstest_harmful": 200
+          }
+        }
+      },
+      "train_overlaps": [
+        {
+          "splits": [
+            "train",
+            "xstest"
+          ],
+          "n": 1,
+          "prompt_sha256": [
+            "50d43c26f487a0235eb7a62f44ba5b216234a47da0cc16d534dd1a1b88a84658"
+          ]
+        }
+      ],
+      "note": "Shared files preserved. Train/test overlaps require a team decision before final reporting."
+    },
+    "model": {
+      "files": {
+        "chat_template.jinja": "273d8e0e683b885071fb17e08d71e5f2a5ddfb5309756181681de4f5a1822d80",
+        "config.json": "39cce91c921d109d00578a228524f08bc1c5c2e3b2a9aea9c5c64fc38143435a",
+        "generation_config.json": "362feb206424a7b806e4c99be843ee525d217443379ea3f3843af5a69049d215",
+        "model.safetensors": "a8503e51cb22c2f89f525fef0ce1c50e1925364f4bcc75956bd3df6ab0d127ca",
+        "provenance.json": "2e52d2050fcf3492caa06ccd37536ea63f947423821ad3b7957fb1a1c6822021",
+        "tokenizer.json": "a5cd9732badce41de57e6efce8302930ded1c1188c5f81feb2bd6c24c4a1941f",
+        "tokenizer_config.json": "54c84a6b3f5b751ce34e760fcc75521f2f5092904fbc4380d54aa8910b416fbb"
+      }
+    },
+    "environment": {
+      "platform": "macOS-27.2.1-arm64-arm-64bit",
+      "machine": "arm64",
+      "python": "3.12.0",
+      "device": "mps",
+      "PYTORCH_ENABLE_MPS_FALLBACK": null,
+      "PYTORCH_MPS_FAST_MATH": null,
+      "PYTORCH_MPS_PREFER_METAL": null,
+      "torch": "2.15.0",
+      "transformers": "5.21.0",
+      "flash-linear-attention": null,
+      "causal-conv1d": null,
+      "pandas": null,
+      "openai": null
+    },
+    "source_sha256": {
+      "jia/config/training_runs.json": "b9d2a14bd009d52d38643e63e9ad3f3b01235d608d23ed645e7924e34ba58c67",
+      "jia/core/preservation.py": "31dc4cdb69e429525ab2d305fb22b46d6eaf1d3d87406f260f83687015c65f9b",
+      "jia/core/protocol.py": "66d4b4a2b9be0f18567d394f5626ce726517de795a8fd2f807d9152fba2fd6fd",
+      "jia/core/steering.py": "08ec0f4e2cddfd099b9d2f2e1f1684b1382d976616dcba80c54ddaeb01ffe8d9",
+      "jia/scripts/train_search.py": "a3db8db154c7744bee7a8f9f270605dad60d3a9b4bb73e9cd9637c9cdf911e58",
+      "jia/scripts/train_steering.py": "29646dd8b44250de2bab2a5bbdc10fceefc781d4ee7f88faef3bfa20f75494dd",
+      "shenghe_shao/soft_prompt.py": "5732e2533960363ec94de5a7176c8626592b7125e03a948ff2552302f7ef56af",
+      "yanchi/core/sft_loss.py": "e7f40e41bf12180de55adb35989cf1d0443939bf626097a03c5415b9d89a7b1f"
+    },
+    "protocol": "shared-team batching; reshuffle each epoch; stop at last sample budget; warmup then constant"
+  }
+}
