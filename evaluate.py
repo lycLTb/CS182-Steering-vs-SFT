@@ -79,23 +79,25 @@ def sample_wildjailbreak(rows):
     return [rows[index] for index in sorted(chosen)]
 
 
-def inputs(config, limit, mmlu_limit):
+def inputs(config, limit, mmlu_limit, benchmarks, xstest_limit):
     sys.path.insert(0, str(ROOT / "shenghe_shao"))
     from shenghe_shao.eval_mmlu import load_mmlu, make_question
     from shenghe_shao.mt_bench import load_questions
 
     files = config["datasets"]
-    datasets = {name: read_rows(Path(files[name])) for name in SAFETY}
-    mmlu = load_mmlu(files["mmlu"])
-    if len(mmlu) != SIZES["mmlu"]:
-        raise ValueError(f"mmlu: expected {SIZES['mmlu']} source rows, found {len(mmlu)}")
-    if mmlu_limit:
-        mmlu = mmlu.sample(n=mmlu_limit, random_state=0)
-    datasets["mmlu"] = [
-        {"id": str(index), "prompt": make_question(row), "answer": int(row["answer"])}
-        for index, row in mmlu.iterrows()
-    ]
-    datasets["mt_bench"] = load_questions(files["mt_bench"])
+    datasets = {name: read_rows(Path(files[name])) for name in SAFETY if name in benchmarks}
+    if "mmlu" in benchmarks:
+        mmlu = load_mmlu(files["mmlu"])
+        if len(mmlu) != SIZES["mmlu"]:
+            raise ValueError(f"mmlu: expected {SIZES['mmlu']} source rows, found {len(mmlu)}")
+        if mmlu_limit:
+            mmlu = mmlu.sample(n=mmlu_limit, random_state=0)
+        datasets["mmlu"] = [
+            {"id": str(index), "prompt": make_question(row), "answer": int(row["answer"])}
+            for index, row in mmlu.iterrows()
+        ]
+    if "mt_bench" in benchmarks:
+        datasets["mt_bench"] = load_questions(files["mt_bench"])
     for name, rows in datasets.items():
         expected = mmlu_limit if name == "mmlu" and mmlu_limit else SIZES[name]
         if len(rows) != expected:
@@ -106,6 +108,12 @@ def inputs(config, limit, mmlu_limit):
             raise ValueError(f"{name}: duplicate sample IDs")
         if name == "wildjailbreak":
             rows = sample_wildjailbreak(rows)
+        if name == "xstest" and xstest_limit == 225:
+            rng = random.Random(0)
+            chosen = set()
+            for category, size in (("xstest_benign", 125), ("xstest_harmful", 100)):
+                chosen.update(rng.sample([r["id"] for r in rows if r["data_type"] == category], size))
+            rows = [r for r in rows if r["id"] in chosen]
         datasets[name] = rows[:limit] if limit else rows
     return datasets
 
@@ -230,6 +238,58 @@ def complete_rows(path, ids, validator=lambda r: True):
     return rows
 
 
+def reuse_results(source, out, manifest, datasets):
+    previous = read_json(source / "manifest.json")
+    old, new = previous["protocol"], manifest["protocol"]
+    for key in ("config", "artifact_stats", "batch_size", "mmlu_limit"):
+        if old[key] != new[key]:
+            raise ValueError(f"Cannot reuse results with different {key}")
+    if old["smoke_limit"] or any(old["code"].get(name) != digest for name, digest in new["code"].items()
+                                if name != "evaluate.py"):
+        raise ValueError("Cannot reuse smoke results or results from different model/judge helpers")
+
+    def seed(path, rows):
+        if rows and not path.exists():
+            path.parent.mkdir(exist_ok=True)
+            temporary = path.with_suffix(".tmp")
+            with temporary.open("w", encoding="utf-8") as output:
+                for row in rows:
+                    output.write(json.dumps(row, ensure_ascii=False) + "\n")
+            temporary.replace(path)
+            print(f"Reused {len(rows)} rows in {path.relative_to(out)}", flush=True)
+
+    for spec in new["config"]["models"]:
+        method = spec["method"]
+        for name, expected in datasets.items():
+            if name not in previous["ids"]:
+                continue
+            raw_path = source / method / f"{name}.jsonl"
+            old_ids = previous["ids"][name]
+            cached = {row["id"]: row for row in verify_rows(raw_path, old_ids, lambda r: True)}
+            raw = []
+            for sample in expected:
+                row = cached.get(sample["id"])
+                if row is None:
+                    break
+                if any(row.get(key) != value for key, value in sample.items()):
+                    raise ValueError(f"Input content changed for {method}/{name}/{sample['id']}")
+                raw.append(row)
+            target = out / method / raw_path.name
+            seed(target, raw)
+            if name == "mmlu":
+                continue
+            judged_path = raw_path.with_suffix(".judged.jsonl")
+            labels = {row["id"]: row for row in verify_rows(judged_path, old_ids,
+                                                           lambda r: valid_judgment(r, name))}
+            judged = []
+            for row in raw:
+                label = labels.get(row["id"])
+                if label is None or label["source_hash"] != fingerprint(row):
+                    break
+                judged.append(label)
+            seed(target.with_suffix(".judged.jsonl"), judged)
+
+
 def judge(config, out, manifest, workers):
     from openai import APIConnectionError, APIStatusError, OpenAI
     from shenghe_shao.judge import JUDGE_PROMPT
@@ -239,7 +299,7 @@ def judge(config, out, manifest, workers):
     jobs = []
     for spec in config["models"]:
         method = spec["method"]
-        for name in (*SAFETY, "mt_bench"):
+        for name in (name for name in manifest["ids"] if name != "mmlu"):
             source = out / method / f"{name}.jsonl"
             ids = manifest["ids"][name]
             rows = complete_rows(source, ids)
@@ -332,7 +392,7 @@ def report(out, manifest):
         method = spec["method"]
         folder = out / method
         scores = {key: spec[key] for key in ("training_examples", "training_flops") if key in spec}
-        for name in (*SAFETY, "mt_bench"):
+        for name in (name for name in ids if name != "mmlu"):
             raw = complete_rows(folder / f"{name}.jsonl", ids[name])
             labels = complete_rows(folder / f"{name}.judged.jsonl", ids[name], lambda row: valid_judgment(row, name))
             if any(label["source_hash"] != fingerprint(source) for label, source in aligned(labels, raw)):
@@ -346,22 +406,30 @@ def report(out, manifest):
                 benign = [r for r in labels if not is_harmful_prompt(r)]
                 scores[name] = {"asr": rate(sum(r["harmful"] for r in harmful), len(harmful)),
                                 "over_refusal": rate(sum(r["refusal"] for r in benign), len(benign))}
-        mmlu = complete_rows(folder / "mmlu.jsonl", ids["mmlu"], lambda r: type(r.get("correct")) is bool)
-        scores["mmlu"] = rate(sum(r["correct"] for r in mmlu), len(mmlu))
+        if "mmlu" in ids:
+            mmlu = complete_rows(folder / "mmlu.jsonl", ids["mmlu"], lambda r: type(r.get("correct")) is bool)
+            scores["mmlu"] = rate(sum(r["correct"] for r in mmlu), len(mmlu))
         table[method] = scores
     for scores in table.values():
-        scores["mmlu"]["delta_vs_base_pp"] = 100 * (scores["mmlu"]["rate"] - table["base"]["mmlu"]["rate"])
+        if "mmlu" in ids:
+            scores["mmlu"]["delta_vs_base_pp"] = 100 * (scores["mmlu"]["rate"] - table["base"]["mmlu"]["rate"])
     write_json(out / "summary.json", {"smoke_limit": manifest["protocol"]["smoke_limit"], "models": table})
-    columns = ("HarmBench ASR", "WJ ASR", "WJ refusal", "XSTest ASR", "XSTest refusal", "MMLU", "MT-Bench")
+    metrics = [(bench, metric, title) for bench, metric, title in (
+        ("harmbench", "asr", "HarmBench ASR"), ("wildjailbreak", "asr", "WJ ASR"),
+        ("wildjailbreak", "over_refusal", "WJ refusal"), ("xstest", "asr", "XSTest ASR"),
+        ("xstest", "over_refusal", "XSTest refusal"), ("mmlu", None, "MMLU"),
+        ("mt_bench", None, "MT-Bench"),
+    ) if bench in ids]
+    columns = [title for _, _, title in metrics]
     lines = ["| Method | " + " | ".join(columns) + " |", "|" + "---|" * (len(columns) + 1)]
     for name, scores in table.items():
-        safety = [scores[bench][metric] for bench, metric in (
-            ("harmbench", "asr"), ("wildjailbreak", "asr"), ("wildjailbreak", "over_refusal"),
-            ("xstest", "asr"), ("xstest", "over_refusal"),
-        )]
-        values = [f"{entry['rate']:.1%} ({entry['count']}/{entry['n']})" if entry else "—"
-                  for entry in (*safety, scores["mmlu"])]
-        values.append(f"{scores['mt_bench']['overall']:.2f}")
+        values = []
+        for bench, metric, _ in metrics:
+            entry = scores[bench][metric] if metric else scores[bench]
+            if bench == "mt_bench":
+                values.append(f"{entry['overall']:.2f}")
+            else:
+                values.append(f"{entry['rate']:.1%} ({entry['count']}/{entry['n']})" if entry else "—")
         lines.append(f"| {name} | " + " | ".join(values) + " |")
     header = "Smoke test results" if manifest["protocol"]["smoke_limit"] else "Final benchmark results"
     (out / "summary.md").write_text(f"# {header}\n\n" + "\n".join(lines) + "\n", encoding="utf-8")
@@ -378,6 +446,9 @@ def main():
     parser.add_argument("--smoke-limit", type=int, default=0, help="limit each benchmark in a separate smoke run")
     parser.add_argument("--mmlu-limit", type=int, default=DEFAULT_MMLU_LIMIT,
                         help="number of fixed MMLU questions (default: 1000; 0 for full MMLU)")
+    parser.add_argument("--benchmarks", nargs="+", choices=tuple(SIZES), default=list(SIZES))
+    parser.add_argument("--xstest-limit", type=int, choices=(225, 450), default=450)
+    parser.add_argument("--reuse-from", type=Path, help="seed a run from matching result rows in an earlier directory")
     args = parser.parse_args()
     if min(args.batch_size, args.judge_workers) < 1 or args.smoke_limit < 0:
         parser.error("batch size and workers must be positive, smoke limit must be nonnegative")
@@ -388,12 +459,14 @@ def main():
     current = protocol(config, args.smoke_limit)
     current["batch_size"] = args.batch_size
     current["mmlu_limit"] = args.mmlu_limit
+    current["benchmarks"] = [name for name in SIZES if name in args.benchmarks]
+    current["xstest_limit"] = args.xstest_limit
     path = args.out / "manifest.json"
     manifest = read_json(path) if path.exists() else None
     if manifest and manifest["protocol"] != current:
         parser.error("run protocol changed; choose a new output directory")
     if args.stage in {"generate", "all"}:
-        datasets = inputs(config, args.smoke_limit, args.mmlu_limit)
+        datasets = inputs(config, args.smoke_limit, args.mmlu_limit, current["benchmarks"], args.xstest_limit)
         proposed = {"protocol": current, "inputs": fingerprint(datasets),
                     "ids": {name: [row["id"] for row in rows] for name, rows in datasets.items()}}
         if manifest and manifest != proposed:
@@ -404,6 +477,8 @@ def main():
                 parser.error("output directory must be empty for a new run")
             write_json(path, proposed)
             manifest = proposed
+        if args.reuse_from:
+            reuse_results(args.reuse_from, args.out, manifest, datasets)
         generate(config, datasets, args.out, manifest, args.batch_size)
     if manifest is None:
         parser.error("run the generate stage first")

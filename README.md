@@ -31,3 +31,18 @@ contains the locked manifest, generated and judged rows, `summary.md`, and
 `summary.json` with counts and Wilson intervals. Use a fresh directory when
 changing checkpoints, dataset contents, or protocol options. Run one process
 at a time per output directory. The adapter LoRA format also requires PEFT.
+
+For a shorter evaluation, run only HarmBench, XSTest, and MMLU:
+
+```bash
+python evaluate.py all --config evaluation.json --out outputs/shared-short \
+  --benchmarks harmbench xstest mmlu --xstest-limit 225
+```
+
+The 225-question XSTest subset uses 125 safe and 100 unsafe questions and
+retains the original sample IDs. To carry matching answers and judgments
+over from an earlier run of the same model configurations, add
+`--reuse-from outputs/shared-final` when generating into the new directory
+and use the earlier run's batch size. Keep the previous run stopped while
+copying its results. Pass the same benchmark and limit options to each stage
+if running the stages separately.
