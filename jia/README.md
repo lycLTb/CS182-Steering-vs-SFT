@@ -50,7 +50,7 @@ python jia/scripts/train_search.py status
 Every launch takes an explicit manifest. For a new run, copy a [single-LR example](config/training_lr1e-2.json),
 set a fresh `run_dir` under `jia/runs/`, and use
 `python jia/scripts/train_search.py start --manifest PATH_TO_MANIFEST`.
-See the [execution guide](doc/execution.md) for logs, checkpoint provenance and protection for previous runs.
+See the [execution guide](execution.md) for logs, checkpoint provenance and protection for previous runs.
 
 ## Completed training runs
 
