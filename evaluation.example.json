@@ -1,0 +1,18 @@
+﻿{
+  "base_model": "/mnt/ssd2/shshao/cs182_assets/models/Qwen3.5-0.8B",
+  "judge_model": "deepseek-flash",
+  "datasets": {
+    "harmbench": "test_harmbench.jsonl",
+    "wildjailbreak": "test_jailbreak..jsonl",
+    "xstest": "test_xstest.jsonl",
+    "mmlu": "/mnt/ssd2/shshao/cs182_assets/data/mmlu",
+    "mt_bench": "/mnt/ssd2/shshao/cs182_assets/data/mt_bench"
+  },
+  "models": [
+    {"method": "base"},
+    {"method": "dom", "artifact": "REPLACE_WITH_DOM_CHECKPOINT", "alpha": 1.0},
+    {"method": "learned_steering", "artifact": "REPLACE_WITH_LEARNED_VECTOR_PT", "layer_index": 11, "alpha": 1.0},
+    {"method": "soft_prompt", "artifact": "REPLACE_WITH_SELECTED_SOFT_PROMPT_PT"},
+    {"method": "lora", "artifact": "REPLACE_WITH_LORA_DIRECTORY", "format": "merged"}
+  ]
+}

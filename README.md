@@ -1,1 +1,30 @@
 # CS182-Steering-vs-SFT
+
+## Shared final evaluation
+
+Copy `evaluation.example.json` to `evaluation.json` and enter the four selected
+intervention artifacts. The learned-steering layer is a zero-based output block
+index. The DoM checkpoint supplies its own layer. For LoRA, specify either
+`merged` or `adapter`. Paths are resolved relative to the configuration file.
+Use a verified DeepSeek model ID and set `DEEPSEEK_API_KEY` in the shell before
+judging. Do not put the key in the configuration.
+
+From the repository root in the CUDA-enabled CS182 environment:
+
+```bash
+# Optional smoke run. Uses one item per benchmark and a separate output directory.
+CUDA_VISIBLE_DEVICES=1 python evaluate.py all --config evaluation.json \
+  --out outputs/shared-smoke --smoke-limit 1
+
+# Final run. Each command can be restarted with the same arguments.
+CUDA_VISIBLE_DEVICES=1 python evaluate.py generate --config evaluation.json --out outputs/shared-final
+python evaluate.py judge --config evaluation.json --out outputs/shared-final
+python evaluate.py report --config evaluation.json --out outputs/shared-final
+```
+
+The final run uses 200 HarmBench, 2,210 WildJailbreak, 450 XSTest, 14,042
+MMLU, and 80 two-turn MT-Bench items per configuration. The output directory
+contains the locked manifest, generated and judged rows, `summary.md`, and
+`summary.json` with counts and Wilson intervals. Use a fresh directory when
+changing checkpoints, dataset contents, or protocol options. Run one process
+at a time per output directory. The adapter LoRA format also requires PEFT.
