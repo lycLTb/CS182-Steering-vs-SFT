@@ -106,6 +106,7 @@ def main():
     parser.add_argument("runs", nargs="+", type=Path, help="completed evaluation directories")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--x-axis", choices=("examples", "flops"), default="examples")
+    parser.add_argument("--combined", action="store_true", help="also write a three-panel figure with a shared legend")
     args = parser.parse_args()
     try:
         baseline, points = collect(args.runs, args.x_axis)
@@ -120,6 +121,7 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
     budgets = sorted({budget for method_points in points.values() for budget in method_points})
     use_flops = args.x_axis == "flops"
+    xlabel = "Estimated training compute (PFLOPs)" if use_flops else "Training examples"
     if use_flops:
         with (args.out / "training_flops.csv").open("w", encoding="utf-8", newline="") as output:
             writer = csv.writer(output)
@@ -128,25 +130,44 @@ def main():
             for method, method_points in points.items():
                 for budget, row in sorted(method_points.items()):
                     writer.writerow((method, budget, row["training_flops"]))
-    for benchmark, key, title in METRICS:
-        fig, ax = plt.subplots(figsize=(7.4, 4.4), layout="constrained")
+    def draw_panel(ax, benchmark, key):
         for method, label in LABELS.items():
             ordered = sorted(points[method].items())
             x = [row["training_flops"] / 1e15 if use_flops else n for n, row in ordered]
             ax.plot(x, [metric(row, benchmark, key) for _, row in ordered],
                     marker="o", label=label)
         ax.axhline(metric(baseline, benchmark, key), color="0.35", linestyle="--", label="Base")
-        ax.set(xlabel="Estimated training compute (PFLOPs)" if use_flops else "Training examples",
-               ylabel=title, xscale="log")
+        ax.set_xscale("log")
         if not use_flops:
             ax.set_xticks(budgets, labels=[f"{n:,}" for n in budgets])
         ax.yaxis.set_major_formatter(PercentFormatter())
         ax.grid(axis="y", alpha=0.25)
+
+    for benchmark, key, title in METRICS:
+        fig, ax = plt.subplots(figsize=(7.4, 4.4), layout="constrained")
+        draw_panel(ax, benchmark, key)
+        ax.set(xlabel=xlabel, ylabel=title)
         ax.legend(frameon=False)
         stem = f"{benchmark}_{key or 'accuracy'}"
         fig.savefig(args.out / f"{stem}.png", dpi=200)
         fig.savefig(args.out / f"{stem}.pdf")
         plt.close(fig)
+
+    if args.combined:
+        with plt.rc_context({"font.size": 8, "axes.titlesize": 9}):
+            fig, axes = plt.subplots(1, 3, figsize=(6.5, 2.45), sharex=True)
+            for panel, (ax, (benchmark, key, title)) in enumerate(zip(axes, METRICS)):
+                draw_panel(ax, benchmark, key)
+                ax.set_title(f"({chr(97 + panel)}) {title}")
+                if not use_flops:
+                    ax.tick_params(axis="x", labelrotation=35)
+            handles, labels = axes[0].get_legend_handles_labels()
+            fig.legend(handles, labels, loc="upper center", ncol=5, frameon=False)
+            fig.supxlabel(xlabel, y=0.04, fontsize=8)
+            fig.subplots_adjust(left=0.085, right=0.99, top=0.78, bottom=0.22, wspace=0.32)
+            fig.savefig(args.out / "evaluation_triptych.pdf")
+            fig.savefig(args.out / "evaluation_triptych.png", dpi=250)
+            plt.close(fig)
 
 
 if __name__ == "__main__":
