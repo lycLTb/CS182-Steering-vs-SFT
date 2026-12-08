@@ -36,13 +36,14 @@ For a shorter evaluation, run only HarmBench, XSTest, and MMLU:
 
 ```bash
 python evaluate.py all --config evaluation.json --out outputs/shared-short \
-  --benchmarks harmbench xstest mmlu --xstest-limit 225
+  --benchmarks harmbench xstest mmlu --harmbench-limit 100 --xstest-limit 150
 ```
 
-The 225-question XSTest subset uses 125 safe and 100 unsafe questions and
-retains the original sample IDs. To carry matching answers and judgments
-over from an earlier run of the same model configurations, add
+The 150-question XSTest subset takes 75 safe and 75 unsafe questions from
+the fixed 225-question subset. Both benchmarks retain the original sample
+IDs. To carry matching answers and judgments over from an earlier run, add
 `--reuse-from outputs/shared-final` when generating into the new directory
-and use the earlier run's batch size. Keep the previous run stopped while
+and use the earlier run's batch size. Matching configurations are reused
+even if the other checkpoints change. Keep the previous run stopped while
 copying its results. Pass the same benchmark and limit options to each stage
 if running the stages separately.

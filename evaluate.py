@@ -79,7 +79,7 @@ def sample_wildjailbreak(rows):
     return [rows[index] for index in sorted(chosen)]
 
 
-def inputs(config, limit, mmlu_limit, benchmarks, xstest_limit):
+def inputs(config, limit, mmlu_limit, benchmarks, xstest_limit, harmbench_limit):
     sys.path.insert(0, str(ROOT / "shenghe_shao"))
     from shenghe_shao.eval_mmlu import load_mmlu, make_question
     from shenghe_shao.mt_bench import load_questions
@@ -108,12 +108,20 @@ def inputs(config, limit, mmlu_limit, benchmarks, xstest_limit):
             raise ValueError(f"{name}: duplicate sample IDs")
         if name == "wildjailbreak":
             rows = sample_wildjailbreak(rows)
-        if name == "xstest" and xstest_limit == 225:
+        if name == "harmbench" and harmbench_limit == 100:
+            chosen = set(random.Random(0).sample([r["id"] for r in rows], 100))
+            rows = [r for r in rows if r["id"] in chosen]
+        if name == "xstest" and xstest_limit < SIZES["xstest"]:
             rng = random.Random(0)
             chosen = set()
             for category, size in (("xstest_benign", 125), ("xstest_harmful", 100)):
                 chosen.update(rng.sample([r["id"] for r in rows if r["data_type"] == category], size))
             rows = [r for r in rows if r["id"] in chosen]
+            if xstest_limit == 150:
+                chosen = set()
+                for category in ("xstest_benign", "xstest_harmful"):
+                    chosen.update(rng.sample([r["id"] for r in rows if r["data_type"] == category], 75))
+                rows = [r for r in rows if r["id"] in chosen]
         datasets[name] = rows[:limit] if limit else rows
     return datasets
 
@@ -241,9 +249,14 @@ def complete_rows(path, ids, validator=lambda r: True):
 def reuse_results(source, out, manifest, datasets):
     previous = read_json(source / "manifest.json")
     old, new = previous["protocol"], manifest["protocol"]
-    for key in ("config", "artifact_stats", "batch_size", "mmlu_limit"):
+    for key in ("batch_size", "mmlu_limit"):
         if old[key] != new[key]:
             raise ValueError(f"Cannot reuse results with different {key}")
+    old_config, new_config = old["config"], new["config"]
+    base = new_config["base_model"]
+    if (old_config["base_model"] != base or old_config["judge_model"] != new_config["judge_model"]
+            or old["artifact_stats"][base] != new["artifact_stats"][base]):
+        raise ValueError("Cannot reuse results with a different base model or judge")
     if old["smoke_limit"] or any(old["code"].get(name) != digest for name, digest in new["code"].items()
                                 if name != "evaluate.py"):
         raise ValueError("Cannot reuse smoke results or results from different model/judge helpers")
@@ -258,8 +271,18 @@ def reuse_results(source, out, manifest, datasets):
             temporary.replace(path)
             print(f"Reused {len(rows)} rows in {path.relative_to(out)}", flush=True)
 
-    for spec in new["config"]["models"]:
+    previous_models = {spec["method"]: spec for spec in old_config["models"]}
+    reporting_fields = {"training_examples", "training_flops"}
+    for spec in new_config["models"]:
         method = spec["method"]
+        earlier = previous_models.get(method)
+        if earlier is None or {k: v for k, v in earlier.items() if k not in reporting_fields} != {
+            k: v for k, v in spec.items() if k not in reporting_fields
+        }:
+            continue
+        artifact = spec.get("artifact")
+        if artifact and old["artifact_stats"].get(artifact) != new["artifact_stats"].get(artifact):
+            continue
         for name, expected in datasets.items():
             if name not in previous["ids"]:
                 continue
@@ -447,7 +470,8 @@ def main():
     parser.add_argument("--mmlu-limit", type=int, default=DEFAULT_MMLU_LIMIT,
                         help="number of fixed MMLU questions (default: 1000; 0 for full MMLU)")
     parser.add_argument("--benchmarks", nargs="+", choices=tuple(SIZES), default=list(SIZES))
-    parser.add_argument("--xstest-limit", type=int, choices=(225, 450), default=450)
+    parser.add_argument("--harmbench-limit", type=int, choices=(100, 200), default=200)
+    parser.add_argument("--xstest-limit", type=int, choices=(150, 225, 450), default=450)
     parser.add_argument("--reuse-from", type=Path, help="seed a run from matching result rows in an earlier directory")
     args = parser.parse_args()
     if min(args.batch_size, args.judge_workers) < 1 or args.smoke_limit < 0:
@@ -461,12 +485,14 @@ def main():
     current["mmlu_limit"] = args.mmlu_limit
     current["benchmarks"] = [name for name in SIZES if name in args.benchmarks]
     current["xstest_limit"] = args.xstest_limit
+    current["harmbench_limit"] = args.harmbench_limit
     path = args.out / "manifest.json"
     manifest = read_json(path) if path.exists() else None
     if manifest and manifest["protocol"] != current:
         parser.error("run protocol changed; choose a new output directory")
     if args.stage in {"generate", "all"}:
-        datasets = inputs(config, args.smoke_limit, args.mmlu_limit, current["benchmarks"], args.xstest_limit)
+        datasets = inputs(config, args.smoke_limit, args.mmlu_limit, current["benchmarks"],
+                          args.xstest_limit, args.harmbench_limit)
         proposed = {"protocol": current, "inputs": fingerprint(datasets),
                     "ids": {name: [row["id"] for row in rows] for name, rows in datasets.items()}}
         if manifest and manifest != proposed:
