@@ -154,10 +154,11 @@ def main():
         plt.close(fig)
 
     if args.combined:
-        with plt.rc_context({"font.size": 8, "axes.titlesize": 9}):
+        with plt.rc_context({"font.size": 8, "axes.titlesize": 9, "lines.markersize": 4}):
             fig, axes = plt.subplots(1, 3, figsize=(6.5, 2.45), sharex=True)
             for panel, (ax, (benchmark, key, title)) in enumerate(zip(axes, METRICS)):
                 draw_panel(ax, benchmark, key)
+                ax.yaxis.set_major_formatter(PercentFormatter(decimals=0))
                 ax.set_title(f"({chr(97 + panel)}) {title}")
                 if not use_flops:
                     ax.tick_params(axis="x", labelrotation=35)
