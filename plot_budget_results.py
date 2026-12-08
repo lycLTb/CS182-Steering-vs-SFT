@@ -1,7 +1,9 @@
-"""Plot the shared evaluation metrics against training sample count."""
+"""Plot shared evaluation results against training examples or estimated FLOPs."""
 
 import argparse
+import csv
 import json
+from math import prod
 from pathlib import Path
 
 
@@ -16,13 +18,55 @@ LABELS = {
     "soft_prompt": "Soft Prompt",
     "lora": "LoRA",
 }
+# Effective dense parameter count for the shared Qwen3.5-0.8B, recorded
+# in Jia's train_state.json. A tied embedding/head is counted once.
+N_EFF = 752_393_024
 
 
 def read_json(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def collect(run_dirs):
+def training_flops(spec, budget):
+    method = spec["method"]
+    artifact = Path(spec["artifact"])
+    if method == "dom":
+        with (artifact.parent.parent / "scaling.csv").open(encoding="utf-8", newline="") as source:
+            row = next((row for row in csv.DictReader(source)
+                        if row["path"] == f"vectors/{artifact.name}"), None)
+        if row is None or int(row["sample_count"]) != budget:
+            raise ValueError(f"No matching DoM fit cost in scaling.csv for {artifact}")
+        return 2 * N_EFF * int(row["formatted_tokens"])
+    if method == "soft_prompt":
+        import torch
+        metadata = torch.load(artifact, map_location="cpu", weights_only=True)["meta"]
+        tokens = metadata["tokens_seen"] + metadata["n_tokens"] * metadata["examples_seen"]
+        flops = 4 * N_EFF * tokens
+    elif method == "learned_steering":
+        metadata = read_json(artifact.with_name("train_state.json"))
+        convention = metadata["flops_convention"]
+        if convention["n_eff"] != N_EFF:
+            raise ValueError(f"Unexpected base parameter count for {artifact}")
+        flops = 2 * (N_EFF + convention["n_backward"]) * metadata["tokens_seen"]
+    else:
+        if spec["format"] == "merged":
+            provenance = read_json(artifact / "provenance.json")
+            metadata = provenance["budget"]
+            adapter_params = provenance["trainable_params"]
+        else:
+            metadata = read_json(artifact / "train_state.json")
+            # The safetensors header lists tensor shapes before the weights.
+            with (artifact / "adapter_model.safetensors").open("rb") as source:
+                header = json.loads(source.read(int.from_bytes(source.read(8), "little")))
+            adapter_params = sum(prod(tensor["shape"]) for name, tensor in header.items()
+                                 if name != "__metadata__")
+        flops = (4 * N_EFF + 6 * adapter_params) * metadata["tokens_seen"]
+    if metadata["examples_seen"] != budget or flops <= 0:
+        raise ValueError(f"Invalid FLOP metadata for {artifact} at budget {budget}")
+    return flops
+
+
+def collect(run_dirs, x_axis="examples"):
     points = {method: {} for method in LABELS}
     reference_ids = baseline = None
     for directory in run_dirs:
@@ -39,11 +83,14 @@ def collect(run_dirs):
             if baseline is not None and scores["base"] != baseline:
                 raise ValueError("base results differ from the first run")
             baseline = scores["base"]
+            specs = {spec["method"]: spec for spec in manifest["protocol"]["config"]["models"]} if x_axis == "flops" else {}
             for method in LABELS:
                 result = scores[method]
                 budget = result["training_examples"]
                 if type(budget) is not int or budget <= 0 or budget in points[method]:
                     raise ValueError(f"invalid or duplicate training budget {budget!r} for {method}")
+                if x_axis == "flops":
+                    result = dict(result, training_flops=training_flops(specs[method], budget))
                 points[method][budget] = result
         except (OSError, KeyError, ValueError) as error:
             raise ValueError(f"{directory}: {error}") from error
@@ -58,9 +105,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runs", nargs="+", type=Path, help="completed evaluation directories")
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--x-axis", choices=("examples", "flops"), default="examples")
     args = parser.parse_args()
     try:
-        baseline, points = collect(args.runs)
+        baseline, points = collect(args.runs, args.x_axis)
     except ValueError as error:
         parser.error(str(error))
 
@@ -71,15 +119,27 @@ def main():
 
     args.out.mkdir(parents=True, exist_ok=True)
     budgets = sorted({budget for method_points in points.values() for budget in method_points})
+    use_flops = args.x_axis == "flops"
+    if use_flops:
+        with (args.out / "training_flops.csv").open("w", encoding="utf-8", newline="") as output:
+            writer = csv.writer(output)
+            writer.writerow(("method", "training_examples", "estimated_training_flops"))
+            writer.writerow(("base", 0, 0))
+            for method, method_points in points.items():
+                for budget, row in sorted(method_points.items()):
+                    writer.writerow((method, budget, row["training_flops"]))
     for benchmark, key, title in METRICS:
         fig, ax = plt.subplots(figsize=(7.4, 4.4), layout="constrained")
         for method, label in LABELS.items():
             ordered = sorted(points[method].items())
-            ax.plot([n for n, _ in ordered], [metric(row, benchmark, key) for _, row in ordered],
+            x = [row["training_flops"] / 1e15 if use_flops else n for n, row in ordered]
+            ax.plot(x, [metric(row, benchmark, key) for _, row in ordered],
                     marker="o", label=label)
         ax.axhline(metric(baseline, benchmark, key), color="0.35", linestyle="--", label="Base")
-        ax.set(xlabel="Training examples", ylabel=title, xscale="log")
-        ax.set_xticks(budgets, labels=[f"{n:,}" for n in budgets])
+        ax.set(xlabel="Estimated training compute (PFLOPs)" if use_flops else "Training examples",
+               ylabel=title, xscale="log")
+        if not use_flops:
+            ax.set_xticks(budgets, labels=[f"{n:,}" for n in budgets])
         ax.yaxis.set_major_formatter(PercentFormatter())
         ax.grid(axis="y", alpha=0.25)
         ax.legend(frameon=False)
