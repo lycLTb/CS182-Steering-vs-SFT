@@ -1,5 +1,9 @@
 # CS182-Steering-vs-SFT
 
+This project compares difference-of-means (DoM) activation steering, learned activation steering, soft prompt tuning, and LoRA fine-tuning for improving the safety of Qwen3.5-0.8B under limited compute budgets.
+
+See suyang for DoM activation steering, jia for learned activation steering, shenghe_shao for soft prompt tuning, and yanchi for LoRA fine-tuning.
+
 ## Shared final evaluation
 
 Copy `evaluation.example.json` to `evaluation.json` and enter the four selected
