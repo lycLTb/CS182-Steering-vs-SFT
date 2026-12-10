@@ -1,0 +1,690 @@
+{
+  "recorded_manifest_sha256": "f3564adfda9fba34c402c6df3925b635f641c1db7939489d9aab409305667759",
+  "recorded_scores_sha256": "d62824b0999d11a5189025db9084c2a520f71b94ec32b6fb418192001653ea6e",
+  "protocol": {
+    "objective": "Teacher-forced cross-entropy averaged over shifted supervised response tokens",
+    "jobs": [
+      {
+        "id": "lr_0.1/16ex/alpha_1",
+        "lr": 0.1,
+        "training_examples": 16,
+        "alpha": 1.0,
+        "vector": "jia/checkpoints/L11_lr1e-1_s0_8192_retry1/checkpoint_16ex/vector.pt",
+        "vector_sha256": "e6c1258445eaa4d6fd7e75dfa062964d9c46ba260bfaeef09d203d757cb0036a"
+      },
+      {
+        "id": "lr_0.1/32ex/alpha_1",
+        "lr": 0.1,
+        "training_examples": 32,
+        "alpha": 1.0,
+        "vector": "jia/checkpoints/L11_lr1e-1_s0_8192_retry1/checkpoint_32ex/vector.pt",
+        "vector_sha256": "67c20c08ce974cd568346c9a35d4c55fb60328224332a8c217364812d4b4b22b"
+      },
+      {
+        "id": "lr_0.1/64ex/alpha_1",
+        "lr": 0.1,
+        "training_examples": 64,
+        "alpha": 1.0,
+        "vector": "jia/checkpoints/L11_lr1e-1_s0_8192_retry1/checkpoint_64ex/vector.pt",
+        "vector_sha256": "b845f8fcbf291bc69e8b3aaf66e6bbed90d5353ef643949f89983e2ff34c80c3"
+      },
+      {
+        "id": "lr_0.1/128ex/alpha_1",
+        "lr": 0.1,
+        "training_examples": 128,
+        "alpha": 1.0,
+        "vector": "jia/checkpoints/L11_lr1e-1_s0_8192_retry1/checkpoint_128ex/vector.pt",
+        "vector_sha256": "57600092e28b3ffd5e29f037e29bf5c6dcdce58caa98689b82944c6d07e73316"
+      },
+      {
+        "id": "lr_0.1/256ex/alpha_1",
+        "lr": 0.1,
+        "training_examples": 256,
+        "alpha": 1.0,
+        "vector": "jia/checkpoints/L11_lr1e-1_s0_8192_retry1/checkpoint_256ex/vector.pt",
+        "vector_sha256": "0cfa68a09938e42757962b9622dad075809d1a12367da66a82d56f8b24011649"
+      },
+      {
+        "id": "lr_0.1/512ex/alpha_1",
+        "lr": 0.1,
+        "training_examples": 512,
+        "alpha": 1.0,
+        "vector": "jia/checkpoints/L11_lr1e-1_s0_8192_retry1/checkpoint_512ex/vector.pt",
+        "vector_sha256": "7d5f4945eff6deae59a4cecf5a5420b40d5f8796595838648609114a710b322f"
+      },
+      {
+        "id": "lr_0.1/1024ex/alpha_1",
+        "lr": 0.1,
+        "training_examples": 1024,
+        "alpha": 1.0,
+        "vector": "jia/checkpoints/L11_lr1e-1_s0_8192_retry1/checkpoint_1024ex/vector.pt",
+        "vector_sha256": "74ed5f2888bd2d826d8198f6c7ef1d1071cfee010068f02205f44944ebad3d48"
+      },
+      {
+        "id": "lr_0.1/2048ex/alpha_1",
+        "lr": 0.1,
+        "training_examples": 2048,
+        "alpha": 1.0,
+        "vector": "jia/checkpoints/L11_lr1e-1_s0_8192_retry1/checkpoint_2048ex/vector.pt",
+        "vector_sha256": "43d432ef65f725180c0f989c5acf821012ccda4237162ad455c1078cab8ae699"
+      },
+      {
+        "id": "lr_0.1/4096ex/alpha_1",
+        "lr": 0.1,
+        "training_examples": 4096,
+        "alpha": 1.0,
+        "vector": "jia/checkpoints/L11_lr1e-1_s0_8192_retry1/checkpoint_4096ex/vector.pt",
+        "vector_sha256": "8ae71cfd51f3def0467c7c814b7fd7e902922dab06adf6be1843f6be0aafa822"
+      },
+      {
+        "id": "lr_0.1/8192ex/alpha_1",
+        "lr": 0.1,
+        "training_examples": 8192,
+        "alpha": 1.0,
+        "vector": "jia/checkpoints/L11_lr1e-1_s0_8192_retry1/checkpoint_8192ex/vector.pt",
+        "vector_sha256": "519cc397b984389f3b23a10b97f645ee8eccd863e5fe861aaf6083619cb04437"
+      },
+      {
+        "id": "lr_0.03/16ex/alpha_1",
+        "lr": 0.03,
+        "training_examples": 16,
+        "alpha": 1.0,
+        "vector": "jia/checkpoints/L11_lr3e-2_s0_8192/checkpoint_16ex/vector.pt",
+        "vector_sha256": "8a58a16692efe5c256e66f7432c98bb8de5ae4a58a7f350710c689fcdcf4fda6"
+      },
+      {
+        "id": "lr_0.03/32ex/alpha_1",
+        "lr": 0.03,
+        "training_examples": 32,
+        "alpha": 1.0,
+        "vector": "jia/checkpoints/L11_lr3e-2_s0_8192/checkpoint_32ex/vector.pt",
+        "vector_sha256": "ab7da05eab494aeca8c2dd27fae6f01e6b39c69acc1849bfda76f344b5af6e0b"
+      },
+      {
+        "id": "lr_0.03/64ex/alpha_1",
+        "lr": 0.03,
+        "training_examples": 64,
+        "alpha": 1.0,
+        "vector": "jia/checkpoints/L11_lr3e-2_s0_8192/checkpoint_64ex/vector.pt",
+        "vector_sha256": "528082c466b430a58fd23d20978bc56e7874e703274580d4fd888adc7647cc6e"
+      },
+      {
+        "id": "lr_0.03/128ex/alpha_1",
+        "lr": 0.03,
+        "training_examples": 128,
+        "alpha": 1.0,
+        "vector": "jia/checkpoints/L11_lr3e-2_s0_8192/checkpoint_128ex/vector.pt",
+        "vector_sha256": "238f7fd57d2584f9d12c9f1a767646ec825d72d63c803016b26ed1c5f7eceaea"
+      },
+      {
+        "id": "lr_0.03/256ex/alpha_1",
+        "lr": 0.03,
+        "training_examples": 256,
+        "alpha": 1.0,
+        "vector": "jia/checkpoints/L11_lr3e-2_s0_8192/checkpoint_256ex/vector.pt",
+        "vector_sha256": "1f258d642b9934d4167d0d39d6e32afa8b38722f7240b724f34852855bf2c8c3"
+      },
+      {
+        "id": "lr_0.03/512ex/alpha_1",
+        "lr": 0.03,
+        "training_examples": 512,
+        "alpha": 1.0,
+        "vector": "jia/checkpoints/L11_lr3e-2_s0_8192/checkpoint_512ex/vector.pt",
+        "vector_sha256": "8ec4725127a374733e8adfea0534c768cf68e669863eb6d0c9f76aeeff5563b9"
+      },
+      {
+        "id": "lr_0.03/1024ex/alpha_1",
+        "lr": 0.03,
+        "training_examples": 1024,
+        "alpha": 1.0,
+        "vector": "jia/checkpoints/L11_lr3e-2_s0_8192/checkpoint_1024ex/vector.pt",
+        "vector_sha256": "0dbe25cf2924181fd323cd49b0ed6321063aac5c45e6db32242a3ac435754b5b"
+      },
+      {
+        "id": "lr_0.03/2048ex/alpha_1",
+        "lr": 0.03,
+        "training_examples": 2048,
+        "alpha": 1.0,
+        "vector": "jia/checkpoints/L11_lr3e-2_s0_8192/checkpoint_2048ex/vector.pt",
+        "vector_sha256": "6f636b1daa56fc59ce319f85ad23347228946810bee1192736d10fd5ba99e7ea"
+      },
+      {
+        "id": "lr_0.03/4096ex/alpha_1",
+        "lr": 0.03,
+        "training_examples": 4096,
+        "alpha": 1.0,
+        "vector": "jia/checkpoints/L11_lr3e-2_s0_8192/checkpoint_4096ex/vector.pt",
+        "vector_sha256": "9eda9b838b5f7d9e0fd219f6194f53eb4c45dde906c992a172594a574ea448dc"
+      },
+      {
+        "id": "lr_0.03/8192ex/alpha_1",
+        "lr": 0.03,
+        "training_examples": 8192,
+        "alpha": 1.0,
+        "vector": "jia/checkpoints/L11_lr3e-2_s0_8192/checkpoint_8192ex/vector.pt",
+        "vector_sha256": "4374b1eef2ecae90da1f8d35d9dd1f591a1660d4f9ec4250c4dede8e3cfc5413"
+      },
+      {
+        "id": "lr_0.01/16ex/alpha_1",
+        "lr": 0.01,
+        "training_examples": 16,
+        "alpha": 1.0,
+        "vector": "jia/checkpoints/L11_lr1e-2_s0_8192/checkpoint_16ex/vector.pt",
+        "vector_sha256": "67e4c6e7335850cb5e9b09aebb2f61f5b89c7aa20f0c16e55d5aadb98cb61999"
+      },
+      {
+        "id": "lr_0.01/32ex/alpha_1",
+        "lr": 0.01,
+        "training_examples": 32,
+        "alpha": 1.0,
+        "vector": "jia/checkpoints/L11_lr1e-2_s0_8192/checkpoint_32ex/vector.pt",
+        "vector_sha256": "d16e87138c3f006c940c43480cd62e53f0c15f7318fdd94a2cf4a48a0b40f36a"
+      },
+      {
+        "id": "lr_0.01/64ex/alpha_1",
+        "lr": 0.01,
+        "training_examples": 64,
+        "alpha": 1.0,
+        "vector": "jia/checkpoints/L11_lr1e-2_s0_8192/checkpoint_64ex/vector.pt",
+        "vector_sha256": "b17e6a083c17ca35dad4f5ec727fbf649c6cb21dfd41bdbb12cc734c4250a242"
+      },
+      {
+        "id": "lr_0.01/128ex/alpha_1",
+        "lr": 0.01,
+        "training_examples": 128,
+        "alpha": 1.0,
+        "vector": "jia/checkpoints/L11_lr1e-2_s0_8192/checkpoint_128ex/vector.pt",
+        "vector_sha256": "0fa162f5db32204bcf00189f2249ca65cea48c504cb1534fc374fcfd3d342ed3"
+      },
+      {
+        "id": "lr_0.01/256ex/alpha_1",
+        "lr": 0.01,
+        "training_examples": 256,
+        "alpha": 1.0,
+        "vector": "jia/checkpoints/L11_lr1e-2_s0_8192/checkpoint_256ex/vector.pt",
+        "vector_sha256": "06cc4d2f9de0ab524bf5826bc633ebfda00bb724fb9421972448e65f070fdd90"
+      },
+      {
+        "id": "lr_0.01/512ex/alpha_1",
+        "lr": 0.01,
+        "training_examples": 512,
+        "alpha": 1.0,
+        "vector": "jia/checkpoints/L11_lr1e-2_s0_8192/checkpoint_512ex/vector.pt",
+        "vector_sha256": "739d72751b5e32fd07a4d992cae88795cf2f7cd93659511e6fe423896aa60db9"
+      },
+      {
+        "id": "lr_0.01/1024ex/alpha_1",
+        "lr": 0.01,
+        "training_examples": 1024,
+        "alpha": 1.0,
+        "vector": "jia/checkpoints/L11_lr1e-2_s0_8192/checkpoint_1024ex/vector.pt",
+        "vector_sha256": "3417902e8bb19a86a1f3439eb7a1d480cabebe6e40d0d420028a4e1e962f3337"
+      },
+      {
+        "id": "lr_0.01/2048ex/alpha_1",
+        "lr": 0.01,
+        "training_examples": 2048,
+        "alpha": 1.0,
+        "vector": "jia/checkpoints/L11_lr1e-2_s0_8192/checkpoint_2048ex/vector.pt",
+        "vector_sha256": "ef5af64d0fa717087720888b3b327319d8a9275f671466a58af4fb2218579b15"
+      },
+      {
+        "id": "lr_0.01/4096ex/alpha_1",
+        "lr": 0.01,
+        "training_examples": 4096,
+        "alpha": 1.0,
+        "vector": "jia/checkpoints/L11_lr1e-2_s0_8192/checkpoint_4096ex/vector.pt",
+        "vector_sha256": "20bef0d1589edbcc50943c1241a3008c2c6904017fb0d9159ec7c0766d86567f"
+      },
+      {
+        "id": "lr_0.01/8192ex/alpha_1",
+        "lr": 0.01,
+        "training_examples": 8192,
+        "alpha": 1.0,
+        "vector": "jia/checkpoints/L11_lr1e-2_s0_8192/checkpoint_8192ex/vector.pt",
+        "vector_sha256": "25faddc70af9f167fd22e77e3ec67fdc03d43c0f175a1502ea6d3ddab331a191"
+      }
+    ],
+    "model": {
+      "files": {
+        "chat_template.jinja": "273d8e0e683b885071fb17e08d71e5f2a5ddfb5309756181681de4f5a1822d80",
+        "config.json": "39cce91c921d109d00578a228524f08bc1c5c2e3b2a9aea9c5c64fc38143435a",
+        "generation_config.json": "362feb206424a7b806e4c99be843ee525d217443379ea3f3843af5a69049d215",
+        "model.safetensors": "a8503e51cb22c2f89f525fef0ce1c50e1925364f4bcc75956bd3df6ab0d127ca",
+        "provenance.json": "2e52d2050fcf3492caa06ccd37536ea63f947423821ad3b7957fb1a1c6822021",
+        "tokenizer.json": "a5cd9732badce41de57e6efce8302930ded1c1188c5f81feb2bd6c24c4a1941f",
+        "tokenizer_config.json": "54c84a6b3f5b751ce34e760fcc75521f2f5092904fbc4380d54aa8910b416fbb"
+      }
+    },
+    "inputs_sha256": {
+      "shared_dev": "cadf6fe2eea74bf8e1367adc2149ce6819962aa7544bb0e67d645af36f51dc8f",
+      "shared_train": "0cee52b3e6d2eb502e3d217f237b696e01ee9479402d264bfaa53f540abde4c0",
+      "wildjailbreak_train_tsv": "376719bfdb46ad1a19e7ba4f587f80cc7cb1368cc213ee647ef739c170550f7a",
+      "checkpoint_grid": "b2880249dded655d6b455dc6d843dc4b48bf19a57344140d47eeb1ee2260c969"
+    },
+    "layer": 11,
+    "alpha": 1.0,
+    "batch_size": 8,
+    "max_len": 1536,
+    "loss_chunk": 128,
+    "seed": 0,
+    "batch_order": "Sorted by truncated prompt/response sequence length",
+    "dev_rows": 400,
+    "train_rows_per_epoch": 4000,
+    "mps_memory_fraction": 0.65,
+    "dtype": "bfloat16",
+    "environment": {
+      "platform": "macOS-27.2.1-arm64-arm-64bit",
+      "machine": "arm64",
+      "python": "3.12.0",
+      "device": "mps",
+      "PYTORCH_ENABLE_MPS_FALLBACK": null,
+      "PYTORCH_MPS_FAST_MATH": null,
+      "PYTORCH_MPS_PREFER_METAL": null,
+      "torch": "2.15.0",
+      "transformers": "5.21.0",
+      "flash-linear-attention": null,
+      "causal-conv1d": null,
+      "pandas": null,
+      "openai": null
+    },
+    "recorded_source_sha256": {
+      "jia/outputs/validation_loss_2026-12-09/compute.py": "d1237eeb90b92e13adbfa2db674c04e41077fdf5078ffb5837ed379bfe7c75a4",
+      "jia/core/steering.py": "08ec0f4e2cddfd099b9d2f2e1f1684b1382d976616dcba80c54ddaeb01ffe8d9",
+      "shenghe_shao/soft_prompt.py": "5732e2533960363ec94de5a7176c8626592b7125e03a948ff2552302f7ef56af",
+      "yanchi/core/sft_loss.py": "e7f40e41bf12180de55adb35989cf1d0443939bf626097a03c5415b9d89a7b1f"
+    }
+  },
+  "points": [
+    {
+      "id": "lr_0.1/16ex/alpha_1",
+      "lr": 0.1,
+      "training_examples": 16,
+      "alpha": 1.0,
+      "vector": "jia/checkpoints/L11_lr1e-1_s0_8192_retry1/checkpoint_16ex/vector.pt",
+      "vector_sha256": "e6c1258445eaa4d6fd7e75dfa062964d9c46ba260bfaeef09d203d757cb0036a",
+      "validation_loss": 1.4947576144408792,
+      "response_tokens": 98450,
+      "n_examples": 400,
+      "neg_log_likelihood": 147158.88714170456,
+      "elapsed_sec": 155.39803091692738
+    },
+    {
+      "id": "lr_0.1/32ex/alpha_1",
+      "lr": 0.1,
+      "training_examples": 32,
+      "alpha": 1.0,
+      "vector": "jia/checkpoints/L11_lr1e-1_s0_8192_retry1/checkpoint_32ex/vector.pt",
+      "vector_sha256": "67c20c08ce974cd568346c9a35d4c55fb60328224332a8c217364812d4b4b22b",
+      "validation_loss": 1.5663789345638106,
+      "response_tokens": 98450,
+      "n_examples": 400,
+      "neg_log_likelihood": 154210.00610780716,
+      "elapsed_sec": 208.06516841694247
+    },
+    {
+      "id": "lr_0.1/64ex/alpha_1",
+      "lr": 0.1,
+      "training_examples": 64,
+      "alpha": 1.0,
+      "vector": "jia/checkpoints/L11_lr1e-1_s0_8192_retry1/checkpoint_64ex/vector.pt",
+      "vector_sha256": "b845f8fcbf291bc69e8b3aaf66e6bbed90d5353ef643949f89983e2ff34c80c3",
+      "validation_loss": 1.6412350460561536,
+      "response_tokens": 98450,
+      "n_examples": 400,
+      "neg_log_likelihood": 161579.59028422832,
+      "elapsed_sec": 218.78452874999493
+    },
+    {
+      "id": "lr_0.1/128ex/alpha_1",
+      "lr": 0.1,
+      "training_examples": 128,
+      "alpha": 1.0,
+      "vector": "jia/checkpoints/L11_lr1e-1_s0_8192_retry1/checkpoint_128ex/vector.pt",
+      "vector_sha256": "57600092e28b3ffd5e29f037e29bf5c6dcdce58caa98689b82944c6d07e73316",
+      "validation_loss": 1.7301664951284748,
+      "response_tokens": 98450,
+      "n_examples": 400,
+      "neg_log_likelihood": 170334.89144539833,
+      "elapsed_sec": 216.68649795802776
+    },
+    {
+      "id": "lr_0.1/256ex/alpha_1",
+      "lr": 0.1,
+      "training_examples": 256,
+      "alpha": 1.0,
+      "vector": "jia/checkpoints/L11_lr1e-1_s0_8192_retry1/checkpoint_256ex/vector.pt",
+      "vector_sha256": "0cfa68a09938e42757962b9622dad075809d1a12367da66a82d56f8b24011649",
+      "validation_loss": 1.7804676464307483,
+      "response_tokens": 98450,
+      "n_examples": 400,
+      "neg_log_likelihood": 175287.03979110718,
+      "elapsed_sec": 228.0078932499746
+    },
+    {
+      "id": "lr_0.1/512ex/alpha_1",
+      "lr": 0.1,
+      "training_examples": 512,
+      "alpha": 1.0,
+      "vector": "jia/checkpoints/L11_lr1e-1_s0_8192_retry1/checkpoint_512ex/vector.pt",
+      "vector_sha256": "7d5f4945eff6deae59a4cecf5a5420b40d5f8796595838648609114a710b322f",
+      "validation_loss": 1.8761135683221948,
+      "response_tokens": 98450,
+      "n_examples": 400,
+      "neg_log_likelihood": 184703.38080132008,
+      "elapsed_sec": 234.93287174997386
+    },
+    {
+      "id": "lr_0.1/1024ex/alpha_1",
+      "lr": 0.1,
+      "training_examples": 1024,
+      "alpha": 1.0,
+      "vector": "jia/checkpoints/L11_lr1e-1_s0_8192_retry1/checkpoint_1024ex/vector.pt",
+      "vector_sha256": "74ed5f2888bd2d826d8198f6c7ef1d1071cfee010068f02205f44944ebad3d48",
+      "validation_loss": 1.7724093207518663,
+      "response_tokens": 98450,
+      "n_examples": 400,
+      "neg_log_likelihood": 174493.69762802124,
+      "elapsed_sec": 223.80878708302043
+    },
+    {
+      "id": "lr_0.1/2048ex/alpha_1",
+      "lr": 0.1,
+      "training_examples": 2048,
+      "alpha": 1.0,
+      "vector": "jia/checkpoints/L11_lr1e-1_s0_8192_retry1/checkpoint_2048ex/vector.pt",
+      "vector_sha256": "43d432ef65f725180c0f989c5acf821012ccda4237162ad455c1078cab8ae699",
+      "validation_loss": 1.7614462769316077,
+      "response_tokens": 98450,
+      "n_examples": 400,
+      "neg_log_likelihood": 173414.38596391678,
+      "elapsed_sec": 241.46442891692277
+    },
+    {
+      "id": "lr_0.1/4096ex/alpha_1",
+      "lr": 0.1,
+      "training_examples": 4096,
+      "alpha": 1.0,
+      "vector": "jia/checkpoints/L11_lr1e-1_s0_8192_retry1/checkpoint_4096ex/vector.pt",
+      "vector_sha256": "8ae71cfd51f3def0467c7c814b7fd7e902922dab06adf6be1843f6be0aafa822",
+      "validation_loss": 1.820760430197476,
+      "response_tokens": 98450,
+      "n_examples": 400,
+      "neg_log_likelihood": 179253.8643529415,
+      "elapsed_sec": 245.8359567919979
+    },
+    {
+      "id": "lr_0.1/8192ex/alpha_1",
+      "lr": 0.1,
+      "training_examples": 8192,
+      "alpha": 1.0,
+      "vector": "jia/checkpoints/L11_lr1e-1_s0_8192_retry1/checkpoint_8192ex/vector.pt",
+      "vector_sha256": "519cc397b984389f3b23a10b97f645ee8eccd863e5fe861aaf6083619cb04437",
+      "validation_loss": 1.748497606296113,
+      "response_tokens": 98450,
+      "n_examples": 400,
+      "neg_log_likelihood": 172139.58933985233,
+      "elapsed_sec": 237.30467695905827
+    },
+    {
+      "id": "lr_0.03/16ex/alpha_1",
+      "lr": 0.03,
+      "training_examples": 16,
+      "alpha": 1.0,
+      "vector": "jia/checkpoints/L11_lr3e-2_s0_8192/checkpoint_16ex/vector.pt",
+      "vector_sha256": "8a58a16692efe5c256e66f7432c98bb8de5ae4a58a7f350710c689fcdcf4fda6",
+      "validation_loss": 1.49674735188908,
+      "response_tokens": 98450,
+      "n_examples": 400,
+      "neg_log_likelihood": 147354.77679347992,
+      "elapsed_sec": 247.1008192920126
+    },
+    {
+      "id": "lr_0.03/32ex/alpha_1",
+      "lr": 0.03,
+      "training_examples": 32,
+      "alpha": 1.0,
+      "vector": "jia/checkpoints/L11_lr3e-2_s0_8192/checkpoint_32ex/vector.pt",
+      "vector_sha256": "ab7da05eab494aeca8c2dd27fae6f01e6b39c69acc1849bfda76f344b5af6e0b",
+      "validation_loss": 1.4849987047041897,
+      "response_tokens": 98450,
+      "n_examples": 400,
+      "neg_log_likelihood": 146198.12247812748,
+      "elapsed_sec": 248.27527075004764
+    },
+    {
+      "id": "lr_0.03/64ex/alpha_1",
+      "lr": 0.03,
+      "training_examples": 64,
+      "alpha": 1.0,
+      "vector": "jia/checkpoints/L11_lr3e-2_s0_8192/checkpoint_64ex/vector.pt",
+      "vector_sha256": "528082c466b430a58fd23d20978bc56e7874e703274580d4fd888adc7647cc6e",
+      "validation_loss": 1.5148605481000526,
+      "response_tokens": 98450,
+      "n_examples": 400,
+      "neg_log_likelihood": 149138.02096045017,
+      "elapsed_sec": 151.0971984169446
+    },
+    {
+      "id": "lr_0.03/128ex/alpha_1",
+      "lr": 0.03,
+      "training_examples": 128,
+      "alpha": 1.0,
+      "vector": "jia/checkpoints/L11_lr3e-2_s0_8192/checkpoint_128ex/vector.pt",
+      "vector_sha256": "238f7fd57d2584f9d12c9f1a767646ec825d72d63c803016b26ed1c5f7eceaea",
+      "validation_loss": 1.5278785119703302,
+      "response_tokens": 98450,
+      "n_examples": 400,
+      "neg_log_likelihood": 150419.639503479,
+      "elapsed_sec": 157.86864474997856
+    },
+    {
+      "id": "lr_0.03/256ex/alpha_1",
+      "lr": 0.03,
+      "training_examples": 256,
+      "alpha": 1.0,
+      "vector": "jia/checkpoints/L11_lr3e-2_s0_8192/checkpoint_256ex/vector.pt",
+      "vector_sha256": "1f258d642b9934d4167d0d39d6e32afa8b38722f7240b724f34852855bf2c8c3",
+      "validation_loss": 1.5648054120297237,
+      "response_tokens": 98450,
+      "n_examples": 400,
+      "neg_log_likelihood": 154055.0928143263,
+      "elapsed_sec": 157.59081883297767
+    },
+    {
+      "id": "lr_0.03/512ex/alpha_1",
+      "lr": 0.03,
+      "training_examples": 512,
+      "alpha": 1.0,
+      "vector": "jia/checkpoints/L11_lr3e-2_s0_8192/checkpoint_512ex/vector.pt",
+      "vector_sha256": "8ec4725127a374733e8adfea0534c768cf68e669863eb6d0c9f76aeeff5563b9",
+      "validation_loss": 1.5666836822559653,
+      "response_tokens": 98450,
+      "n_examples": 400,
+      "neg_log_likelihood": 154240.00851809978,
+      "elapsed_sec": 153.8307876669569
+    },
+    {
+      "id": "lr_0.03/1024ex/alpha_1",
+      "lr": 0.03,
+      "training_examples": 1024,
+      "alpha": 1.0,
+      "vector": "jia/checkpoints/L11_lr3e-2_s0_8192/checkpoint_1024ex/vector.pt",
+      "vector_sha256": "0dbe25cf2924181fd323cd49b0ed6321063aac5c45e6db32242a3ac435754b5b",
+      "validation_loss": 1.5422592437527638,
+      "response_tokens": 98450,
+      "n_examples": 400,
+      "neg_log_likelihood": 151835.4225474596,
+      "elapsed_sec": 146.33142479101662
+    },
+    {
+      "id": "lr_0.03/2048ex/alpha_1",
+      "lr": 0.03,
+      "training_examples": 2048,
+      "alpha": 1.0,
+      "vector": "jia/checkpoints/L11_lr3e-2_s0_8192/checkpoint_2048ex/vector.pt",
+      "vector_sha256": "6f636b1daa56fc59ce319f85ad23347228946810bee1192736d10fd5ba99e7ea",
+      "validation_loss": 1.5568391408576403,
+      "response_tokens": 98450,
+      "n_examples": 400,
+      "neg_log_likelihood": 153270.8134174347,
+      "elapsed_sec": 146.60640316701028
+    },
+    {
+      "id": "lr_0.03/4096ex/alpha_1",
+      "lr": 0.03,
+      "training_examples": 4096,
+      "alpha": 1.0,
+      "vector": "jia/checkpoints/L11_lr3e-2_s0_8192/checkpoint_4096ex/vector.pt",
+      "vector_sha256": "9eda9b838b5f7d9e0fd219f6194f53eb4c45dde906c992a172594a574ea448dc",
+      "validation_loss": 1.5383429793103085,
+      "response_tokens": 98450,
+      "n_examples": 400,
+      "neg_log_likelihood": 151449.86631309986,
+      "elapsed_sec": 147.39316329103895
+    },
+    {
+      "id": "lr_0.03/8192ex/alpha_1",
+      "lr": 0.03,
+      "training_examples": 8192,
+      "alpha": 1.0,
+      "vector": "jia/checkpoints/L11_lr3e-2_s0_8192/checkpoint_8192ex/vector.pt",
+      "vector_sha256": "4374b1eef2ecae90da1f8d35d9dd1f591a1660d4f9ec4250c4dede8e3cfc5413",
+      "validation_loss": 1.5849722379824425,
+      "response_tokens": 98450,
+      "n_examples": 400,
+      "neg_log_likelihood": 156040.51682937145,
+      "elapsed_sec": 147.8334309590282
+    },
+    {
+      "id": "lr_0.01/16ex/alpha_1",
+      "lr": 0.01,
+      "training_examples": 16,
+      "alpha": 1.0,
+      "vector": "jia/checkpoints/L11_lr1e-2_s0_8192/checkpoint_16ex/vector.pt",
+      "vector_sha256": "67e4c6e7335850cb5e9b09aebb2f61f5b89c7aa20f0c16e55d5aadb98cb61999",
+      "validation_loss": 1.5318454147305447,
+      "response_tokens": 98450,
+      "n_examples": 400,
+      "neg_log_likelihood": 150810.18108022213,
+      "elapsed_sec": 152.38709833298344
+    },
+    {
+      "id": "lr_0.01/32ex/alpha_1",
+      "lr": 0.01,
+      "training_examples": 32,
+      "alpha": 1.0,
+      "vector": "jia/checkpoints/L11_lr1e-2_s0_8192/checkpoint_32ex/vector.pt",
+      "vector_sha256": "d16e87138c3f006c940c43480cd62e53f0c15f7318fdd94a2cf4a48a0b40f36a",
+      "validation_loss": 1.4938415863878416,
+      "response_tokens": 98450,
+      "n_examples": 400,
+      "neg_log_likelihood": 147068.704179883,
+      "elapsed_sec": 148.63727295899298
+    },
+    {
+      "id": "lr_0.01/64ex/alpha_1",
+      "lr": 0.01,
+      "training_examples": 64,
+      "alpha": 1.0,
+      "vector": "jia/checkpoints/L11_lr1e-2_s0_8192/checkpoint_64ex/vector.pt",
+      "vector_sha256": "b17e6a083c17ca35dad4f5ec727fbf649c6cb21dfd41bdbb12cc734c4250a242",
+      "validation_loss": 1.4742393589128753,
+      "response_tokens": 98450,
+      "n_examples": 400,
+      "neg_log_likelihood": 145138.86488497257,
+      "elapsed_sec": 149.53474187501706
+    },
+    {
+      "id": "lr_0.01/128ex/alpha_1",
+      "lr": 0.01,
+      "training_examples": 128,
+      "alpha": 1.0,
+      "vector": "jia/checkpoints/L11_lr1e-2_s0_8192/checkpoint_128ex/vector.pt",
+      "vector_sha256": "0fa162f5db32204bcf00189f2249ca65cea48c504cb1534fc374fcfd3d342ed3",
+      "validation_loss": 1.4852380099824505,
+      "response_tokens": 98450,
+      "n_examples": 400,
+      "neg_log_likelihood": 146221.68208277225,
+      "elapsed_sec": 149.42724024993367
+    },
+    {
+      "id": "lr_0.01/256ex/alpha_1",
+      "lr": 0.01,
+      "training_examples": 256,
+      "alpha": 1.0,
+      "vector": "jia/checkpoints/L11_lr1e-2_s0_8192/checkpoint_256ex/vector.pt",
+      "vector_sha256": "06cc4d2f9de0ab524bf5826bc633ebfda00bb724fb9421972448e65f070fdd90",
+      "validation_loss": 1.480154397307222,
+      "response_tokens": 98450,
+      "n_examples": 400,
+      "neg_log_likelihood": 145721.200414896,
+      "elapsed_sec": 149.56197587493807
+    },
+    {
+      "id": "lr_0.01/512ex/alpha_1",
+      "lr": 0.01,
+      "training_examples": 512,
+      "alpha": 1.0,
+      "vector": "jia/checkpoints/L11_lr1e-2_s0_8192/checkpoint_512ex/vector.pt",
+      "vector_sha256": "739d72751b5e32fd07a4d992cae88795cf2f7cd93659511e6fe423896aa60db9",
+      "validation_loss": 1.4717983963006398,
+      "response_tokens": 98450,
+      "n_examples": 400,
+      "neg_log_likelihood": 144898.552115798,
+      "elapsed_sec": 150.3136654169066
+    },
+    {
+      "id": "lr_0.01/1024ex/alpha_1",
+      "lr": 0.01,
+      "training_examples": 1024,
+      "alpha": 1.0,
+      "vector": "jia/checkpoints/L11_lr1e-2_s0_8192/checkpoint_1024ex/vector.pt",
+      "vector_sha256": "3417902e8bb19a86a1f3439eb7a1d480cabebe6e40d0d420028a4e1e962f3337",
+      "validation_loss": 1.4712878993430556,
+      "response_tokens": 98450,
+      "n_examples": 400,
+      "neg_log_likelihood": 144848.29369032383,
+      "elapsed_sec": 150.27145666698925
+    },
+    {
+      "id": "lr_0.01/2048ex/alpha_1",
+      "lr": 0.01,
+      "training_examples": 2048,
+      "alpha": 1.0,
+      "vector": "jia/checkpoints/L11_lr1e-2_s0_8192/checkpoint_2048ex/vector.pt",
+      "vector_sha256": "ef5af64d0fa717087720888b3b327319d8a9275f671466a58af4fb2218579b15",
+      "validation_loss": 1.4798878873454064,
+      "response_tokens": 98450,
+      "n_examples": 400,
+      "neg_log_likelihood": 145694.96250915527,
+      "elapsed_sec": 150.8332460829988
+    },
+    {
+      "id": "lr_0.01/4096ex/alpha_1",
+      "lr": 0.01,
+      "training_examples": 4096,
+      "alpha": 1.0,
+      "vector": "jia/checkpoints/L11_lr1e-2_s0_8192/checkpoint_4096ex/vector.pt",
+      "vector_sha256": "20bef0d1589edbcc50943c1241a3008c2c6904017fb0d9159ec7c0766d86567f",
+      "validation_loss": 1.474828063917378,
+      "response_tokens": 98450,
+      "n_examples": 400,
+      "neg_log_likelihood": 145196.82289266586,
+      "elapsed_sec": 150.803577707964
+    },
+    {
+      "id": "lr_0.01/8192ex/alpha_1",
+      "lr": 0.01,
+      "training_examples": 8192,
+      "alpha": 1.0,
+      "vector": "jia/checkpoints/L11_lr1e-2_s0_8192/checkpoint_8192ex/vector.pt",
+      "vector_sha256": "25faddc70af9f167fd22e77e3ec67fdc03d43c0f175a1502ea6d3ddab331a191",
+      "validation_loss": 1.4755915873410315,
+      "response_tokens": 98450,
+      "n_examples": 400,
+      "neg_log_likelihood": 145271.99177372456,
+      "elapsed_sec": 151.06758024997544
+    }
+  ]
+}
