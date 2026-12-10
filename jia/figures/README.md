@@ -24,8 +24,6 @@ python jia/scripts/plot_training_loss.py \
   jia/runs/L11_lr1e-2_s0_8192
 ```
 
-Earlier figures appear in the [Jia v2 preliminary report](../../Jia_V1/learned_steering/doc/learned_steering_method_experiments.md).
-
 ## Validation loss
 
 ![Learned steering validation loss by peak learning rate](ls_validation_loss.png)
