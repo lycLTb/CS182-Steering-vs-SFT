@@ -13,5 +13,3 @@ python -m jia.scripts.measure_dom_propagation --device cpu --output jia/outputs/
 ```
 
 The script writes the raw run summary. The published summary expresses the model path relative to the repository and adds the transport diagnostics derived from the saved differences. The source-direction diagnostic is the mean of the per-prompt cosines with the original DoM vector. The nominal learned shift norm is the selected scale 0.5 times the 4,096-exposure vector norm.
-
-The [Appendix C LaTeX fragment](../../../report/final_report_v2/latex/appendix_c_dom_propagation.tex) is ready to include in the report.
