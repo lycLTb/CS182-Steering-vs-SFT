@@ -98,7 +98,7 @@ def collect(run_dirs, x_axis="examples"):
 
 
 def metric(result, benchmark, key):
-    return (result[benchmark][key] if key else result[benchmark])["rate"] * 100
+    return result[benchmark][key] if key else result[benchmark]
 
 
 def main():
@@ -107,6 +107,8 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--x-axis", choices=("examples", "flops"), default="examples")
     parser.add_argument("--combined", action="store_true", help="also write a three-panel figure with a shared legend")
+    parser.add_argument("--confidence-intervals", action="store_true",
+                        help="replace point markers with 95%% Wilson intervals")
     args = parser.parse_args()
     try:
         baseline, points = collect(args.runs, args.x_axis)
@@ -134,9 +136,17 @@ def main():
         for method, label in LABELS.items():
             ordered = sorted(points[method].items())
             x = [row["training_flops"] / 1e15 if use_flops else n for n, row in ordered]
-            ax.plot(x, [metric(row, benchmark, key) for _, row in ordered],
-                    marker="o", label=label)
-        ax.axhline(metric(baseline, benchmark, key), color="0.35", linestyle="--", label="Base")
+            scores = [metric(row, benchmark, key) for _, row in ordered]
+            y = [100 * score["rate"] for score in scores]
+            line, = ax.plot(x, y, marker=None if args.confidence_intervals else "o", label=label)
+            if args.confidence_intervals:
+                bounds = [score["wilson_95"] for score in scores]
+                ax.errorbar(x, y, yerr=[
+                    [max(0, value - 100 * bound[0]) for value, bound in zip(y, bounds)],
+                    [max(0, 100 * bound[1] - value) for value, bound in zip(y, bounds)],
+                ], fmt="none", ecolor=line.get_color(), alpha=0.65, elinewidth=0.8, capsize=2)
+        base = metric(baseline, benchmark, key)
+        ax.axhline(100 * base["rate"], color="0.35", linestyle="--", label="Base")
         ax.set_xscale("log")
         if not use_flops:
             ax.set_xticks(budgets, labels=[f"{n:,}" for n in budgets])

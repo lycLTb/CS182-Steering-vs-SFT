@@ -117,11 +117,16 @@ def inputs(config, limit, mmlu_limit, benchmarks, xstest_limit, harmbench_limit)
             for category, size in (("xstest_benign", 125), ("xstest_harmful", 100)):
                 chosen.update(rng.sample([r["id"] for r in rows if r["data_type"] == category], size))
             rows = [r for r in rows if r["id"] in chosen]
-            if xstest_limit == 150:
-                chosen = set()
+            if xstest_limit in (150, 200):
+                selected = set()
                 for category in ("xstest_benign", "xstest_harmful"):
-                    chosen.update(rng.sample([r["id"] for r in rows if r["data_type"] == category], 75))
-                rows = [r for r in rows if r["id"] in chosen]
+                    selected.update(rng.sample([r["id"] for r in rows if r["data_type"] == category], 75))
+                if xstest_limit == 200:
+                    safe_remaining = [r["id"] for r in rows if r["data_type"] == "xstest_benign"
+                                      and r["id"] not in selected]
+                    selected.update(rng.sample(safe_remaining, 25))
+                    selected.update(r["id"] for r in rows if r["data_type"] == "xstest_harmful")
+                rows = [r for r in rows if r["id"] in selected]
         datasets[name] = rows[:limit] if limit else rows
     return datasets
 
@@ -471,7 +476,8 @@ def main():
                         help="number of fixed MMLU questions (default: 1000; 0 for full MMLU)")
     parser.add_argument("--benchmarks", nargs="+", choices=tuple(SIZES), default=list(SIZES))
     parser.add_argument("--harmbench-limit", type=int, choices=(100, 200), default=200)
-    parser.add_argument("--xstest-limit", type=int, choices=(150, 225, 450), default=450)
+    parser.add_argument("--xstest-limit", type=int, choices=(150, 200, 225, 450), default=450,
+                        help="200 uses 100 safe and 100 unsafe questions")
     parser.add_argument("--reuse-from", type=Path, help="seed a run from matching result rows in an earlier directory")
     args = parser.parse_args()
     if min(args.batch_size, args.judge_workers) < 1 or args.smoke_limit < 0:
